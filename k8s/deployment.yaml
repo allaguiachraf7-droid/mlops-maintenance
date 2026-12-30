@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maintenance-api
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: maintenance-api}
+  template:
+    metadata:
+      labels: {app: maintenance-api}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/allaguiachraf7-droid/mlops-maintenance/api:latest
+          ports: [{containerPort: 8000}]
+          envFrom: [{configMapRef: {name: maintenance-config}}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 768Mi}
