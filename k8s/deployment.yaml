@@ -17,6 +17,10 @@ spec:
           image: ghcr.io/allaguiachraf7-droid/mlops-maintenance/api:latest
           ports: [{containerPort: 8000}]
           envFrom: [{configMapRef: {name: maintenance-config}}]
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           readinessProbe:
             httpGet: {path: /health, port: 8000}
           livenessProbe:
